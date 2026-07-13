@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Régression linéaire — Auto MPG</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+        .card {
+            background: #fff;
+            max-width: 480px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            font-size: 22px;
+            color: #333;
+            margin-top: 0;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-top: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 4px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        button {
+            margin-top: 22px;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        .result-box {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .gauge {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+        .gauge svg { transform: rotate(-90deg); }
+        .gauge-bg { fill: none; stroke: #eee; stroke-width: 14; }
+        .gauge-value {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 14;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.6s ease;
+        }
+        .gauge-text {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .gauge-text .value { font-size: 28px; font-weight: 700; color: #764ba2; }
+        .gauge-text .unit { font-size: 13px; color: #888; }
+        .error {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fdecea;
+            border-radius: 8px;
+            color: #a33;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚗 Prédiction de consommation (MPG)</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            <label>Cylindres</label>
+            <input type="number" step="any" name="cylinders" value="4" required>
+
+            <label>Cylindrée (displacement)</label>
+            <input type="number" step="any" name="displacement" value="150" required>
+
+            <label>Puissance (horsepower)</label>
+            <input type="number" step="any" name="horsepower" value="100" required>
+
+            <label>Poids (weight)</label>
+            <input type="number" step="any" name="weight" value="3000" required>
+
+            <label>Accélération</label>
+            <input type="number" step="any" name="acceleration" value="15" required>
+
+            <label>Année du modèle (ex. 76)</label>
+            <input type="number" step="any" name="model_year" value="76" required>
+
+            <label>Origine</label>
+            <select name="origin">
+                <option value="USA">USA</option>
+                <option value="Europe">Europe</option>
+                <option value="Japan">Japan</option>
+            </select>
+
+            <button type="submit">Prédire</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result-box">
+                <div class="gauge">
+                    <svg viewBox="0 0 160 160" width="160" height="160">
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#667eea" />
+                                <stop offset="100%" stop-color="#764ba2" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="gauge-bg" cx="80" cy="80" r="66"></circle>
+                        <circle class="gauge-value" cx="80" cy="80" r="66"
+                            stroke-dasharray="{{ prediction|floatformat:0 }} 100"
+                            pathLength="100"></circle>
+                    </svg>
+                    <div class="gauge-text">
+                        <div class="value">{{ prediction }}</div>
+                        <div class="unit">MPG estimé</div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+    </div>
+</body>
+</html>
